@@ -1,0 +1,22 @@
+[package]
+name = "archive-kit"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Estate zero-copy archive format: versioned envelope, mandatory validation, portable endianness"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/WyattAu/archive-kit"
+keywords = ["serialization", "zero-copy", "archive", "no-std"]
+categories = ["encoding", "data-structures"]
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+expect_used = "allow"

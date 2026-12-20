@@ -1,0 +1,21 @@
+# WyattAu engineering standards: Tier B library, pure safe Rust.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@kit-v1
+    with:
+      tier: b
+      wasm: true
