@@ -14,6 +14,7 @@ members = ["archive-macros"]
 
 [dependencies]
 archive-macros = { path = "archive-macros", version = "0.1.0" }
+zerocopy = { version = "0.8", default-features = false }
 
 [lints.rust]
 unsafe_code = "forbid"

@@ -4,8 +4,8 @@
 |---|---|---|---|
 | A0 | Envelope + writer + reader + Layout (hand-written) | **doing** | v0.1 slice; golden vectors and malformed corpus in tests/archive.rs |
 | A1 | Derive macro (`#[derive(Archive)]` via archive-macros) | done | structs with named fields; `#[archive(schema=..., kind=...)]`; default schema is module_path::Type.v1; Field codecs for u8/u16/u32/u64/i64/bool/String/Vec<u8>; 5 derive tests (roundtrip, defaults, mismatch, invalid UTF-8, explicit attrs) |
-| A2 | Zero-copy view (aligned fast path, bounded copy fallback) | todo | `from_aligned` / `from_unaligned` |
-| A3 | Schema evolution rules (add optional fields without a version bump) | todo | needs A1 |
+| A2 | Zero-copy view (aligned fast path, bounded copy fallback) | done | `MessageView` over zerocopy scalars for 8-aligned payloads; `access_message` returns `MessageAccess::{View, Owned}` (unaligned buffers copy); 3 tests (aligned view, unaligned fallback, truncation) |
+| A3 | Schema evolution rules | done | trailing `Option<T>` fields are additive: `None` encodes as zero bytes (old payloads byte-identical, old readers accept them); `Some` is tag 1 + payload and old readers reject it. 4 tests |
 | A4 | wasm + WASI CI legs | todo | pure logic: expected clean |
 | A5 | Migration of one rkyv consumer (actor-kit zero-copy) | todo | the consumer proof |
 | A6 | Publish gates | todo | after A5 |

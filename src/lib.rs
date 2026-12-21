@@ -48,6 +48,9 @@ pub mod writer;
 pub use archive_macros::Archive;
 pub use envelope::{Endianness, Header, SchemaHash, MAGIC};
 pub use field::Field;
-pub use layout::{read_archive, read_message, write_archive, write_message, Layout, Message};
+pub use layout::{
+    access_message, read_archive, read_message, write_archive, write_message, Layout, Message,
+    MessageAccess, MessageView,
+};
 pub use reader::{ArchiveError, ArchiveReader};
 pub use writer::ArchiveWriter;

@@ -24,6 +24,10 @@ pub enum ArchiveError {
     InvalidBool(u8),
     /// A string field was not valid UTF-8.
     InvalidUtf8,
+    /// An optional field tag was neither 1 (present) nor absent.
+    InvalidTag(u8),
+    /// The payload is not aligned for zero-copy access (use the owned path).
+    Unaligned,
 }
 
 impl From<HeaderError> for ArchiveError {
@@ -45,6 +49,8 @@ impl std::fmt::Display for ArchiveError {
             Self::TrailingBytes => f.write_str("trailing bytes after archive payload"),
             Self::InvalidBool(b) => write!(f, "invalid boolean byte {b}"),
             Self::InvalidUtf8 => f.write_str("string field is not valid UTF-8"),
+            Self::InvalidTag(t) => write!(f, "invalid optional-field tag {t}"),
+            Self::Unaligned => f.write_str("payload not aligned for zero-copy access"),
         }
     }
 }
@@ -107,6 +113,13 @@ impl<'a> ArchiveReader<'a> {
     #[must_use]
     pub fn header(&self) -> Header {
         self.header
+    }
+
+    /// True when the payload has been consumed exactly (used by
+    /// trailing-optional-field decoding).
+    #[must_use]
+    pub fn at_end(&self) -> bool {
+        self.pos == self.bytes.len()
     }
 
     /// Bytes consumed so far (including the header).

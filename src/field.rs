@@ -97,3 +97,27 @@ impl Field for Vec<u8> {
         Ok(r.get_bytes()?.to_vec())
     }
 }
+
+impl<T: Field> Field for Option<T> {
+    fn write_field(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError> {
+        // Absence is zero bytes, so an old reader sees exactly the old
+        // payload (evolution rule: optional fields are trailing only).
+        match self {
+            None => Ok(()),
+            Some(value) => {
+                w.write_u8(1)?;
+                value.write_field(w)
+            }
+        }
+    }
+
+    fn read_field(r: &mut ArchiveReader<'_>) -> Result<Self, ArchiveError> {
+        if r.at_end() {
+            return Ok(None); // absent trailing optional
+        }
+        match r.get_u8()? {
+            1 => Ok(Some(T::read_field(r)?)),
+            other => Err(ArchiveError::InvalidTag(other)),
+        }
+    }
+}

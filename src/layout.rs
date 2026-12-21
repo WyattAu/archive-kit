@@ -107,3 +107,87 @@ pub fn write_message(w: &mut ArchiveWriter<'_>, msg: &Message) -> Result<(), Wri
 pub fn read_message(bytes: &[u8]) -> Result<Message, ArchiveError> {
     read_archive(bytes)
 }
+
+/// Zero-copy view of a [`Message`] payload: only valid for 8-aligned
+/// buffers (the header is 32 bytes, so payload alignment equals buffer
+/// alignment). Scalar reads go through `zerocopy`, never a copy.
+#[derive(Debug, Clone, Copy)]
+pub struct MessageView<'a> {
+    payload: &'a [u8],
+}
+
+impl<'a> MessageView<'a> {
+    /// Validates the envelope and alignment for zero-copy access.
+    ///
+    /// # Errors
+    /// [`ArchiveError`] for a header/schema problem, truncation, or
+    /// [`ArchiveError::Unaligned`] (callers use [`access_message`] for the
+    /// automatic owned fallback).
+    pub fn new(bytes: &'a [u8]) -> Result<Self, ArchiveError> {
+        let r = ArchiveReader::new(bytes, SchemaHash::of(Message::SCHEMA))?;
+        let payload = bytes
+            .get(crate::envelope::Header::LEN..)
+            .ok_or(ArchiveError::Truncated)?;
+        if payload.as_ptr() as usize % core::mem::align_of::<u64>() != 0 {
+            return Err(ArchiveError::Unaligned);
+        }
+        if payload.len() < 20 {
+            return Err(ArchiveError::Truncated);
+        }
+        // The reader already bounded the payload; accessors validate the
+        // field ranges themselves, so no finish() here (nothing consumed).
+        let _ = r;
+        Ok(Self { payload })
+    }
+
+    /// Sequence number (zero-copy).
+    #[must_use]
+    pub fn seq(&self) -> u64 {
+        self.u64_at(0)
+    }
+
+    /// Fixed-point price (zero-copy).
+    #[must_use]
+    pub fn price(&self) -> i64 {
+        self.u64_at(8) as i64
+    }
+
+    /// Quantity (zero-copy).
+    #[must_use]
+    pub fn qty(&self) -> u32 {
+        let bytes = self.payload.get(16..20).expect("validated length");
+        let r = zerocopy::Ref::<&[u8], zerocopy::byteorder::little_endian::U32>::from_bytes(bytes)
+            .expect("aligned and length-checked");
+        r.get()
+    }
+
+    fn u64_at(&self, at: usize) -> u64 {
+        let bytes = self.payload.get(at..at + 8).expect("validated length");
+        let r = zerocopy::Ref::<&[u8], zerocopy::byteorder::little_endian::U64>::from_bytes(bytes)
+            .expect("aligned and length-checked");
+        r.get()
+    }
+}
+
+/// A message either viewed in place (aligned buffer) or decoded by copy.
+#[derive(Debug)]
+pub enum MessageAccess<'a> {
+    /// Zero-copy view.
+    View(MessageView<'a>),
+    /// Owned copy (unaligned buffer).
+    Owned(Message),
+}
+
+/// Best-effort zero-copy access: a view for aligned buffers, an owned
+/// message otherwise.
+///
+/// # Errors
+/// [`ArchiveError`] for header/schema/truncation problems (alignment is
+/// not an error here).
+pub fn access_message(bytes: &[u8]) -> Result<MessageAccess<'_>, ArchiveError> {
+    match MessageView::new(bytes) {
+        Ok(view) => Ok(MessageAccess::View(view)),
+        Err(ArchiveError::Unaligned) => Ok(MessageAccess::Owned(read_message(bytes)?)),
+        Err(e) => Err(e),
+    }
+}
