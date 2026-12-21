@@ -9,7 +9,11 @@ repository = "https://github.com/WyattAu/archive-kit"
 keywords = ["serialization", "zero-copy", "archive", "no-std"]
 categories = ["encoding", "data-structures"]
 
+[workspace]
+members = ["archive-macros"]
+
 [dependencies]
+archive-macros = { path = "archive-macros", version = "0.1.0" }
 
 [lints.rust]
 unsafe_code = "forbid"

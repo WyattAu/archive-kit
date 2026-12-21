@@ -57,7 +57,8 @@ fn header_golden_vector() {
 fn rejects_schema_mismatch() {
     let (buf, len) = encoded_message();
     let other = SchemaHash::of("estate.archive.other.v1");
-    let err = ArchiveReader::new(buf.get(..len).expect("len in buf"), other).expect_err("schema must mismatch");
+    let err = ArchiveReader::new(buf.get(..len).expect("len in buf"), other)
+        .expect_err("schema must mismatch");
     assert!(matches!(err, ArchiveError::BadSchema { .. }), "{err:?}");
 }
 
@@ -123,7 +124,11 @@ fn byte_strings_are_length_prefixed_and_bounded() {
     fw.patch_header(&h).expect("patch");
     let total = fw.len();
 
-    let mut r = ArchiveReader::new(framed.get(..total).expect("total in framed"), SchemaHash::of("raw")).expect("reader");
+    let mut r = ArchiveReader::new(
+        framed.get(..total).expect("total in framed"),
+        SchemaHash::of("raw"),
+    )
+    .expect("reader");
     assert_eq!(r.get_bytes().expect("bytes"), b"hello");
     assert_eq!(r.get_u8().expect("u8"), 9);
     r.finish().expect("exact");
@@ -144,6 +149,10 @@ fn truncated_length_prefixed_string_fails() {
     };
     fw.patch_header(&h).expect("patch");
     let total = fw.len();
-    let mut r = ArchiveReader::new(framed.get(..total).expect("total in framed"), SchemaHash::of("raw")).expect("reader");
+    let mut r = ArchiveReader::new(
+        framed.get(..total).expect("total in framed"),
+        SchemaHash::of("raw"),
+    )
+    .expect("reader");
     assert!(r.get_bytes().is_err());
 }

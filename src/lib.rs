@@ -40,11 +40,14 @@
 #![deny(missing_docs)]
 
 pub mod envelope;
+pub mod field;
 pub mod layout;
 pub mod reader;
 pub mod writer;
 
+pub use archive_macros::Archive;
 pub use envelope::{Endianness, Header, SchemaHash, MAGIC};
-pub use layout::{read_message, write_message, Layout, Message};
+pub use field::Field;
+pub use layout::{read_archive, read_message, write_archive, write_message, Layout, Message};
 pub use reader::{ArchiveError, ArchiveReader};
 pub use writer::ArchiveWriter;
