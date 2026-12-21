@@ -80,8 +80,11 @@ fn invalid_utf8_string_field_is_rejected() {
     };
     fw.patch_header(&header).expect("patch");
     let total = fw.len();
-    let mut r =
-        ArchiveReader::new(&framed[..total], SchemaHash::of(Plain::SCHEMA)).expect("reader");
+    let mut r = ArchiveReader::new(
+        framed.get(..total).expect("total in framed"),
+        SchemaHash::of(Plain::SCHEMA),
+    )
+    .expect("reader");
     let err = <String as archive_kit::Field>::read_field(&mut r).expect_err("invalid utf8");
     assert_eq!(err, archive_kit::ArchiveError::InvalidUtf8);
 }
