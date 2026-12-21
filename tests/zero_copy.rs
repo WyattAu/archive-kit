@@ -25,13 +25,15 @@ fn aligned_buffer_views_in_place() {
     write_message(&mut w, &msg()).expect("write");
     let len = w.len();
 
-    match access_message(aligned.0.get(..len).expect("len")).expect("access") {
-        MessageAccess::View(v) => {
-            assert_eq!(v.seq(), 7);
-            assert_eq!(v.price(), -1_250_000);
-            assert_eq!(v.qty(), 3);
-        }
-        MessageAccess::Owned(_) => assert!(false, "aligned buffer must be viewed"),
+    let access = access_message(aligned.0.get(..len).expect("len")).expect("access");
+    assert!(
+        matches!(&access, MessageAccess::View(_)),
+        "aligned buffer must be viewed: {access:?}"
+    );
+    if let MessageAccess::View(v) = access {
+        assert_eq!(v.seq(), 7);
+        assert_eq!(v.price(), -1_250_000);
+        assert_eq!(v.qty(), 3);
     }
 }
 
@@ -45,9 +47,13 @@ fn unaligned_buffer_falls_back_to_owned() {
     write_message(&mut w, &msg()).expect("write");
     let len = w.len();
     let archive = raw.0.get(1..1 + len).expect("archive");
-    match access_message(archive).expect("access") {
-        MessageAccess::Owned(m) => assert_eq!(m, msg()),
-        MessageAccess::View(_) => assert!(false, "unaligned buffer must copy"),
+    let access = access_message(archive).expect("access");
+    assert!(
+        matches!(&access, MessageAccess::Owned(_)),
+        "unaligned buffer must copy: {access:?}"
+    );
+    if let MessageAccess::Owned(m) = access {
+        assert_eq!(m, msg());
     }
     assert_eq!(read_message(archive).expect("read"), msg());
 }
