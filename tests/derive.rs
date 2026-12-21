@@ -149,3 +149,31 @@ struct V2ForView {
     a: u32,
     extra: Option<String>,
 }
+
+#[derive(Debug, PartialEq, archive_kit::Archive)]
+struct Inner {
+    values: Vec<u8>,
+    name: String,
+}
+
+#[derive(Debug, PartialEq, archive_kit::Archive)]
+struct Nested {
+    id: u64,
+    inner: Inner,
+    extra: Option<String>,
+}
+
+#[test]
+fn nested_derived_types_are_fields() {
+    let value = Nested {
+        id: 3,
+        inner: Inner {
+            values: vec![1, 2, 3],
+            name: "in".into(),
+        },
+        extra: Some("out".into()),
+    };
+    let bytes = archive_kit::write_archive_owned(&value);
+    let back: Nested = read_archive(&bytes).expect("nested roundtrip");
+    assert_eq!(back, value);
+}

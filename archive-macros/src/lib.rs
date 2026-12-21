@@ -162,6 +162,21 @@ fn expand(input: DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
             }
         }
 
+        impl #impl_generics ::archive_kit::Field for #name #ty_generics #where_clause {
+            fn write_field(
+                &self,
+                w: &mut dyn ::archive_kit::ArchiveWrite,
+            ) -> ::core::result::Result<(), ::archive_kit::writer::WriteError> {
+                <Self as ::archive_kit::Layout>::write(self, w)
+            }
+
+            fn read_field(
+                r: &mut ::archive_kit::ArchiveReader<'_>,
+            ) -> ::core::result::Result<Self, ::archive_kit::ArchiveError> {
+                <Self as ::archive_kit::Layout>::read(r)
+            }
+        }
+
         impl #impl_generics ::archive_kit::Layout for #name #ty_generics #where_clause {
             const SCHEMA: &'static str = #schema_expr;
             const KIND: &'static str = #kind_expr;
