@@ -8,8 +8,8 @@
 | A3 | Schema evolution rules | done | trailing `Option<T>` fields are additive: `None` encodes as zero bytes (old payloads byte-identical, old readers accept them); `Some` is tag 1 + payload and old readers reject it. 4 tests |
 | A4 | wasm + WASI CI legs | todo | pure logic: expected clean |
 | A2b | Generic zero-copy view (GAT + derive-generated view types) | done | `ArchiveView` trait with `type View<'a>`; derive generates `TypeView<'a>` with per-field accessors (borrowed `&str`/`&[u8]`, scalar copies) plus a `payload()`; opaque fields (e.g. `Option`) validated via their `Field` impl; `read_view` checks the envelope. Tests: borrowed-string pointer stays inside the archive, opaque-field validation |
-| A5 | Migration of one rkyv consumer (actor-kit zero-copy) | todo | A2b unblocked it: `decode_ref` maps to `read_view::<T>()`; the owned paths map to `read_archive`/`write_archive` |
-| A6 | Publish gates | todo | after A5 |
+| A5 | Migration of one rkyv consumer (actor-kit zero-copy) | done | actor-kit PR #16 merged: same public API over archive-kit (aliases kept), 8 zero-copy tests, dependency from crates.io 0.1.0 |
+| A6 | Publish gates | **doing** | archive-kit and archive-macros 0.1.0 published; consumer suite pins it |
 
 ## Design decisions
 
