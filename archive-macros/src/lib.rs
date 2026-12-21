@@ -168,7 +168,7 @@ fn expand(input: DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
 
             fn write(
                 &self,
-                w: &mut ::archive_kit::ArchiveWriter<'_>,
+                w: &mut dyn ::archive_kit::ArchiveWrite,
             ) -> ::core::result::Result<(), ::archive_kit::writer::WriteError> {
                 #(
                     ::archive_kit::Field::write_field(&self.#field_names, w)?;

@@ -4,7 +4,7 @@
 //! byte string validated as UTF-8 on read.
 
 use crate::reader::{ArchiveError, ArchiveReader};
-use crate::writer::{ArchiveWriter, WriteError};
+use crate::writer::{ArchiveWrite, WriteError};
 
 /// A type that can be a field of an archived struct.
 pub trait Field: Sized {
@@ -12,7 +12,7 @@ pub trait Field: Sized {
     ///
     /// # Errors
     /// [`WriteError::Full`].
-    fn write_field(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError>;
+    fn write_field(&self, w: &mut dyn ArchiveWrite) -> Result<(), WriteError>;
 
     /// Reads the field.
     ///
@@ -22,7 +22,7 @@ pub trait Field: Sized {
 }
 
 impl Field for u8 {
-    fn write_field(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError> {
+    fn write_field(&self, w: &mut dyn ArchiveWrite) -> Result<(), WriteError> {
         w.write_u8(*self)
     }
     fn read_field(r: &mut ArchiveReader<'_>) -> Result<Self, ArchiveError> {
@@ -31,7 +31,7 @@ impl Field for u8 {
 }
 
 impl Field for u16 {
-    fn write_field(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError> {
+    fn write_field(&self, w: &mut dyn ArchiveWrite) -> Result<(), WriteError> {
         w.write_u16_le(*self)
     }
     fn read_field(r: &mut ArchiveReader<'_>) -> Result<Self, ArchiveError> {
@@ -40,7 +40,7 @@ impl Field for u16 {
 }
 
 impl Field for u32 {
-    fn write_field(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError> {
+    fn write_field(&self, w: &mut dyn ArchiveWrite) -> Result<(), WriteError> {
         w.write_u32_le(*self)
     }
     fn read_field(r: &mut ArchiveReader<'_>) -> Result<Self, ArchiveError> {
@@ -49,7 +49,7 @@ impl Field for u32 {
 }
 
 impl Field for u64 {
-    fn write_field(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError> {
+    fn write_field(&self, w: &mut dyn ArchiveWrite) -> Result<(), WriteError> {
         w.write_u64_le(*self)
     }
     fn read_field(r: &mut ArchiveReader<'_>) -> Result<Self, ArchiveError> {
@@ -58,7 +58,7 @@ impl Field for u64 {
 }
 
 impl Field for i64 {
-    fn write_field(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError> {
+    fn write_field(&self, w: &mut dyn ArchiveWrite) -> Result<(), WriteError> {
         w.write_i64_le(*self)
     }
     fn read_field(r: &mut ArchiveReader<'_>) -> Result<Self, ArchiveError> {
@@ -67,7 +67,7 @@ impl Field for i64 {
 }
 
 impl Field for bool {
-    fn write_field(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError> {
+    fn write_field(&self, w: &mut dyn ArchiveWrite) -> Result<(), WriteError> {
         w.write_u8(u8::from(*self))
     }
     fn read_field(r: &mut ArchiveReader<'_>) -> Result<Self, ArchiveError> {
@@ -80,7 +80,7 @@ impl Field for bool {
 }
 
 impl Field for String {
-    fn write_field(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError> {
+    fn write_field(&self, w: &mut dyn ArchiveWrite) -> Result<(), WriteError> {
         w.write_bytes(self.as_bytes())
     }
     fn read_field(r: &mut ArchiveReader<'_>) -> Result<Self, ArchiveError> {
@@ -90,7 +90,7 @@ impl Field for String {
 }
 
 impl Field for Vec<u8> {
-    fn write_field(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError> {
+    fn write_field(&self, w: &mut dyn ArchiveWrite) -> Result<(), WriteError> {
         w.write_bytes(self)
     }
     fn read_field(r: &mut ArchiveReader<'_>) -> Result<Self, ArchiveError> {
@@ -99,7 +99,7 @@ impl Field for Vec<u8> {
 }
 
 impl<T: Field> Field for Option<T> {
-    fn write_field(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError> {
+    fn write_field(&self, w: &mut dyn ArchiveWrite) -> Result<(), WriteError> {
         // Absence is zero bytes, so an old reader sees exactly the old
         // payload (evolution rule: optional fields are trailing only).
         match self {

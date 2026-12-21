@@ -156,3 +156,16 @@ fn truncated_length_prefixed_string_fails() {
     .expect("reader");
     assert!(r.get_bytes().is_err());
 }
+
+#[test]
+fn owned_encode_matches_slice_encode() {
+    let msg = Message {
+        seq: 7,
+        price: -1_250_000,
+        qty: 3,
+    };
+    let owned = archive_kit::write_archive_owned(&msg);
+    let (buf, len) = encoded_message();
+    assert_eq!(owned.as_slice(), buf.get(..len).expect("len"));
+    assert_eq!(read_message(&owned).expect("read"), msg);
+}

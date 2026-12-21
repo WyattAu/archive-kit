@@ -22,7 +22,7 @@ pub trait Layout: Sized {
     ///
     /// # Errors
     /// [`WriteError::Full`].
-    fn write(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError>;
+    fn write(&self, w: &mut dyn crate::writer::ArchiveWrite) -> Result<(), WriteError>;
 
     /// Reads the payload fields back.
     ///
@@ -46,7 +46,7 @@ impl Layout for Message {
     const SCHEMA: &'static str = "estate.archive.message.v1";
     const KIND: &'static str = "message";
 
-    fn write(&self, w: &mut ArchiveWriter<'_>) -> Result<(), WriteError> {
+    fn write(&self, w: &mut dyn crate::writer::ArchiveWrite) -> Result<(), WriteError> {
         w.write_u64_le(self.seq)?;
         w.write_i64_le(self.price)?;
         w.write_u32_le(self.qty)
@@ -78,6 +78,30 @@ pub fn write_archive<L: Layout>(w: &mut ArchiveWriter<'_>, value: &L) -> Result<
         payload_len: u32::try_from(payload_len).expect("payload fits u32"),
     };
     w.patch_header(&header)
+}
+
+/// Writes `value` into a growable owned buffer (the `encode` path).
+///
+/// # Panics
+/// Never: owned writes cannot fail.
+#[must_use]
+pub fn write_archive_owned<L: Layout>(value: &L) -> Vec<u8> {
+    let mut w = crate::writer::OwnedArchiveWriter::new();
+    w.reserve(Header::LEN);
+    let start = w.len();
+    value
+        .write(&mut w)
+        .expect("owned archive writes cannot fail");
+    let payload_len = w.len() - start;
+    let header = Header {
+        format_version: FORMAT_VERSION,
+        schema: SchemaHash::of(L::SCHEMA),
+        kind: SchemaHash::of(L::KIND),
+        endianness: Endianness::Little,
+        payload_len: u32::try_from(payload_len).expect("payload fits u32"),
+    };
+    w.patch_header(&header);
+    w.into_bytes()
 }
 
 /// Reads a complete archive of type `L` (schema checked, no trailing
