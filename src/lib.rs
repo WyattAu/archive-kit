@@ -43,14 +43,15 @@ pub mod envelope;
 pub mod field;
 pub mod layout;
 pub mod reader;
+pub mod view_support;
 pub mod writer;
 
 pub use archive_macros::Archive;
 pub use envelope::{Endianness, Header, SchemaHash, MAGIC};
 pub use field::Field;
 pub use layout::{
-    access_message, read_archive, read_message, write_archive, write_message, Layout, Message,
-    MessageAccess, MessageView,
+    access_message, read_archive, read_message, read_view, write_archive, write_message,
+    ArchiveView, Layout, Message, MessageAccess, MessageView,
 };
 pub use reader::{ArchiveError, ArchiveReader};
 pub use writer::ArchiveWriter;

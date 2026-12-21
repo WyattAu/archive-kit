@@ -1,7 +1,7 @@
 //! A2: aligned buffers are viewed in place; unaligned ones decode by copy.
 
 use archive_kit::{
-    ArchiveWriter, Header, Message, MessageAccess, access_message, read_message, write_message,
+    access_message, read_message, write_message, ArchiveWriter, Header, Message, MessageAccess,
 };
 
 #[repr(align(8))]

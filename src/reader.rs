@@ -75,6 +75,23 @@ impl std::fmt::Debug for ArchiveReader<'_> {
 }
 
 impl<'a> ArchiveReader<'a> {
+    /// A reader over a bare payload (no envelope), for generated zero-copy
+    /// views that already validated the header.
+    #[must_use]
+    pub fn payload_only(bytes: &'a [u8]) -> Self {
+        Self {
+            bytes,
+            pos: 0,
+            header: Header {
+                format_version: crate::envelope::FORMAT_VERSION,
+                schema: SchemaHash(0),
+                kind: SchemaHash(0),
+                endianness: crate::envelope::Endianness::Little,
+                payload_len: bytes.len() as u32,
+            },
+        }
+    }
+
     /// Parses the header, checks the schema and bounds the view to the
     /// declared payload.
     ///

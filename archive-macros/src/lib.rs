@@ -62,7 +62,106 @@ fn expand(input: DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
         .collect();
     let field_types: Vec<_> = named.named.iter().map(|f| &f.ty).collect();
 
+    // ---- borrowed view ----
+    // Supported accessor types map to zero-copy / cheap-copy accessors;
+    // everything else is validated through its `Field` impl but exposed
+    // only via `payload()`.
+    let view_name = syn::Ident::new(&format!("{name}View"), name.span());
+    let mut ctor: Vec<syn::Ident> = Vec::new();
+    let mut walk = Vec::new();
+    let mut accessors = Vec::new();
+    let mut view_fields = Vec::new();
+    let mut validate = Vec::new();
+    for (field, ty) in field_names.iter().zip(&field_types) {
+        let offset_ident = syn::Ident::new(&format!("{field}_at"), field.span());
+        let kind = field_kind(ty);
+        if !matches!(kind, FieldKind::Opaque) {
+            ctor.push(offset_ident.clone());
+        }
+        match kind {
+            FieldKind::Scalar(skip, getter) => {
+                let skip = syn::Ident::new(skip, field.span());
+                let getter = syn::Ident::new(getter, field.span());
+                walk.push(quote! {
+                    let #offset_ident = cursor.pos();
+                    let _ = cursor.#skip()?;
+                });
+                accessors.push(quote! {
+                    /// View accessor for this field.
+                    pub fn #field(&self) -> #ty {
+                        ::archive_kit::view_support::#getter(self.payload, self.#offset_ident)
+                    }
+                });
+                view_fields.push(quote! { #offset_ident: usize });
+            }
+            FieldKind::Str => {
+                walk.push(quote! {
+                    let #offset_ident = cursor.pos();
+                    let bytes = cursor.get_bytes()?;
+                    ::core::str::from_utf8(bytes)
+                        .map_err(|_| ::archive_kit::ArchiveError::InvalidUtf8)?;
+                });
+                accessors.push(quote! {
+                    /// Borrowed view accessor for this field.
+                    pub fn #field(&self) -> &'a str {
+                        ::archive_kit::view_support::str_at(self.payload, self.#offset_ident)
+                    }
+                });
+                view_fields.push(quote! { #offset_ident: usize });
+            }
+            FieldKind::Bytes => {
+                walk.push(quote! {
+                    let #offset_ident = cursor.pos();
+                    let _ = cursor.get_bytes()?;
+                });
+                accessors.push(quote! {
+                    /// Borrowed view accessor for this field.
+                    pub fn #field(&self) -> &'a [u8] {
+                        ::archive_kit::view_support::bytes_at(self.payload, self.#offset_ident)
+                    }
+                });
+                view_fields.push(quote! { #offset_ident: usize });
+            }
+            FieldKind::Opaque => {
+                validate.push(quote! {
+                    let _ = <#ty as ::archive_kit::Field>::read_field(&mut cursor)?;
+                });
+            }
+        }
+    }
+
     Ok(quote! {
+        /// Borrowed view over the payload (see `ArchiveView`).
+        #[derive(Debug)]
+        pub struct #view_name<'a> {
+            payload: &'a [u8],
+            #(#view_fields,)*
+        }
+
+        impl<'a> #view_name<'a> {
+            /// The raw payload bytes.
+            #[must_use]
+            pub fn payload(&self) -> &'a [u8] {
+                self.payload
+            }
+
+            #(#accessors)*
+        }
+
+        impl #impl_generics ::archive_kit::ArchiveView for #name #ty_generics #where_clause {
+            type View<'a> = #view_name<'a> where Self: 'a;
+
+            fn view(payload: &[u8]) -> ::core::result::Result<Self::View<'_>, ::archive_kit::ArchiveError> {
+                let mut cursor = ::archive_kit::ArchiveReader::payload_only(payload);
+                #(#walk)*
+                #(#validate)*
+                ::core::result::Result::Ok(#view_name {
+                    payload,
+                    #(#ctor,)*
+                })
+            }
+        }
+
         impl #impl_generics ::archive_kit::Layout for #name #ty_generics #where_clause {
             const SCHEMA: &'static str = #schema_expr;
             const KIND: &'static str = #kind_expr;
@@ -122,5 +221,32 @@ fn as_string(expr: &syn::Expr) -> syn::Result<LitStr> {
             other => Err(syn::Error::new_spanned(other, "expected a string literal")),
         },
         other => Err(syn::Error::new_spanned(other, "expected a string literal")),
+    }
+}
+
+enum FieldKind {
+    Scalar(&'static str, &'static str),
+    Str,
+    Bytes,
+    Opaque,
+}
+
+fn field_kind(ty: &syn::Type) -> FieldKind {
+    let syn::Type::Path(path) = ty else {
+        return FieldKind::Opaque;
+    };
+    let Some(segment) = path.path.segments.last() else {
+        return FieldKind::Opaque;
+    };
+    match segment.ident.to_string().as_str() {
+        "u8" => FieldKind::Scalar("get_u8", "u8_at"),
+        "u16" => FieldKind::Scalar("get_u16_le", "u16_at"),
+        "u32" => FieldKind::Scalar("get_u32_le", "u32_at"),
+        "u64" => FieldKind::Scalar("get_u64_le", "u64_at"),
+        "i64" => FieldKind::Scalar("get_i64_le", "i64_at"),
+        "bool" => FieldKind::Scalar("get_u8", "bool_at"),
+        "String" => FieldKind::Str,
+        "Vec" => FieldKind::Bytes,
+        _ => FieldKind::Opaque,
     }
 }

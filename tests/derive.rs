@@ -88,3 +88,64 @@ fn invalid_utf8_string_field_is_rejected() {
     let err = <String as archive_kit::Field>::read_field(&mut r).expect_err("invalid utf8");
     assert_eq!(err, archive_kit::ArchiveError::InvalidUtf8);
 }
+
+#[test]
+fn derived_view_borrows_strings_zero_copy() {
+    use archive_kit::{read_view, ArchiveView};
+
+    let trade = Trade {
+        seq: 1,
+        price: -5,
+        qty: 2,
+        symbol: "BTC/USD".into(),
+        active: true,
+    };
+    let mut buf = [0u8; 128];
+    let mut w = ArchiveWriter::new(&mut buf);
+    write_archive(&mut w, &trade).expect("write");
+    let len = w.len();
+    let archive = buf.get(..len).expect("len");
+
+    let view = read_view::<Trade>(archive).expect("view");
+    assert_eq!(view.seq(), 1);
+    assert_eq!(view.price(), -5);
+    assert_eq!(view.qty(), 2);
+    assert!(view.active());
+    assert_eq!(view.symbol(), "BTC/USD");
+
+    // Borrowed, not copied: the str points inside the archive buffer.
+    let base = archive.as_ptr() as usize;
+    let end = base + archive.len();
+    let ptr = view.symbol().as_ptr() as usize;
+    assert!(
+        (base..end).contains(&ptr),
+        "symbol must borrow from the archive buffer"
+    );
+    let _ = Trade::view(archive.get(archive_kit::Header::LEN..).expect("payload"))
+        .expect("same payload");
+}
+
+#[test]
+fn derived_view_validates_opaque_fields() {
+    use archive_kit::read_view;
+
+    let value = V2ForView {
+        a: 1,
+        extra: Some("x".into()),
+    };
+    let mut buf = [0u8; 64];
+    let mut w = ArchiveWriter::new(&mut buf);
+    write_archive(&mut w, &value).expect("write");
+    let len = w.len();
+    let payload_len = len - archive_kit::Header::LEN;
+    let view = read_view::<V2ForView>(buf.get(..len).expect("len")).expect("view");
+    assert_eq!(view.a(), 1);
+    assert_eq!(view.payload().len(), payload_len);
+}
+
+#[derive(Debug, archive_kit::Archive)]
+#[archive(schema = "estate.test.view.option.v1", kind = "view-option")]
+struct V2ForView {
+    a: u32,
+    extra: Option<String>,
+}

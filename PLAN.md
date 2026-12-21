@@ -7,8 +7,8 @@
 | A2 | Zero-copy view (aligned fast path, bounded copy fallback) | done | `MessageView` over zerocopy scalars for 8-aligned payloads; `access_message` returns `MessageAccess::{View, Owned}` (unaligned buffers copy); 3 tests (aligned view, unaligned fallback, truncation) |
 | A3 | Schema evolution rules | done | trailing `Option<T>` fields are additive: `None` encodes as zero bytes (old payloads byte-identical, old readers accept them); `Some` is tag 1 + payload and old readers reject it. 4 tests |
 | A4 | wasm + WASI CI legs | todo | pure logic: expected clean |
-| A2b | Generic zero-copy view (`Layout::View<'a>` GAT + derive-generated view type) | todo | prerequisite for A5: actor-kit's API is generic over `T::Archived`, A2's view is per-type |
-| A5 | Migration of one rkyv consumer (actor-kit zero-copy) | **blocked** | needs A2b: actor-kit's `decode_ref`/`ZeroCopyMessage` are generic over the archived type; the 372-line module cannot migrate while views are hand-written per type |
+| A2b | Generic zero-copy view (GAT + derive-generated view types) | done | `ArchiveView` trait with `type View<'a>`; derive generates `TypeView<'a>` with per-field accessors (borrowed `&str`/`&[u8]`, scalar copies) plus a `payload()`; opaque fields (e.g. `Option`) validated via their `Field` impl; `read_view` checks the envelope. Tests: borrowed-string pointer stays inside the archive, opaque-field validation |
+| A5 | Migration of one rkyv consumer (actor-kit zero-copy) | todo | A2b unblocked it: `decode_ref` maps to `read_view::<T>()`; the owned paths map to `read_archive`/`write_archive` |
 | A6 | Publish gates | todo | after A5 |
 
 ## Design decisions
