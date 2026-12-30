@@ -1,7 +1,7 @@
 {
   "data": {
-    "collected_at": "2026-12-30T05:06:00Z",
-    "commit": "7f7ac4c",
+    "collected_at": "2026-12-30T18:49:10Z",
+    "commit": "4211291",
     "families": {
       "bench": {
         "data": {
@@ -11,7 +11,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.bench",
-        "updated_at": "2026-12-30T05:05:58Z",
+        "updated_at": "2026-12-30T18:49:08Z",
         "ver": 1
       },
       "cargo": {
@@ -27,7 +27,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.cargo",
-        "updated_at": "2026-12-30T05:05:55Z",
+        "updated_at": "2026-12-30T18:49:06Z",
         "ver": 1
       },
       "ci": {
@@ -46,7 +46,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.ci",
-        "updated_at": "2026-12-30T05:05:56Z",
+        "updated_at": "2026-12-30T18:49:06Z",
         "ver": 1
       },
       "code": {
@@ -63,7 +63,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.code",
-        "updated_at": "2026-12-30T05:05:57Z",
+        "updated_at": "2026-12-30T18:49:07Z",
         "ver": 1
       },
       "competitors": {
@@ -89,7 +89,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.competitors",
-        "updated_at": "2026-12-30T05:05:58Z",
+        "updated_at": "2026-12-30T18:49:08Z",
         "ver": 1
       },
       "docs": {
@@ -103,21 +103,21 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.docs",
-        "updated_at": "2026-12-30T05:05:58Z",
+        "updated_at": "2026-12-30T18:49:08Z",
         "ver": 1
       },
       "git": {
         "data": {
-          "commits_90d": 13,
+          "commits_90d": 14,
           "contributors": 1,
-          "last_commit_age_days": 1,
+          "last_commit_age_days": 0,
           "source": "git log/shortlog/tag",
           "status": "ok",
           "tags": 0
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.git",
-        "updated_at": "2026-12-30T05:05:58Z",
+        "updated_at": "2026-12-30T18:49:08Z",
         "ver": 1
       },
       "graph": {
@@ -131,7 +131,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.graph",
-        "updated_at": "2026-12-30T05:05:58Z",
+        "updated_at": "2026-12-30T18:49:08Z",
         "ver": 1
       },
       "platform": {
@@ -150,7 +150,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.platform",
-        "updated_at": "2026-12-30T05:05:57Z",
+        "updated_at": "2026-12-30T18:49:07Z",
         "ver": 1
       },
       "progress": {
@@ -166,7 +166,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.progress",
-        "updated_at": "2026-12-30T05:05:59Z",
+        "updated_at": "2026-12-30T18:49:08Z",
         "ver": 1
       },
       "secrets": {
@@ -178,7 +178,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.secrets",
-        "updated_at": "2026-12-30T05:05:59Z",
+        "updated_at": "2026-12-30T18:49:09Z",
         "ver": 1
       },
       "security": {
@@ -192,7 +192,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.security",
-        "updated_at": "2026-12-30T05:05:57Z",
+        "updated_at": "2026-12-30T18:49:07Z",
         "ver": 1
       },
       "size": {
@@ -202,7 +202,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.size",
-        "updated_at": "2026-12-30T05:05:58Z",
+        "updated_at": "2026-12-30T18:49:08Z",
         "ver": 1
       }
     },
@@ -405,6 +405,6 @@
   },
   "fmt": "estate.data",
   "kind": "estate.metrics.snapshot",
-  "updated_at": "2026-12-30T05:06:00Z",
+  "updated_at": "2026-12-30T18:49:10Z",
   "ver": 1
 }
