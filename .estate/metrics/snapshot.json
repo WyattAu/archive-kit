@@ -1,7 +1,7 @@
 {
   "data": {
-    "collected_at": "2026-12-29T05:02:47Z",
-    "commit": "383b139",
+    "collected_at": "2026-12-30T05:06:00Z",
+    "commit": "7f7ac4c",
     "families": {
       "bench": {
         "data": {
@@ -11,14 +11,14 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.bench",
-        "updated_at": "2026-12-29T05:02:46Z",
+        "updated_at": "2026-12-30T05:05:58Z",
         "ver": 1
       },
       "cargo": {
         "data": {
           "crate": "archive-kit",
-          "downloads": 52,
-          "downloads_recent": 52,
+          "downloads": 60,
+          "downloads_recent": 60,
           "source": "https://crates.io/crates/archive-kit",
           "status": "ok",
           "version_local": "0.1.0",
@@ -27,7 +27,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.cargo",
-        "updated_at": "2026-12-29T05:02:43Z",
+        "updated_at": "2026-12-30T05:05:55Z",
         "ver": 1
       },
       "ci": {
@@ -46,7 +46,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.ci",
-        "updated_at": "2026-12-29T05:02:44Z",
+        "updated_at": "2026-12-30T05:05:56Z",
         "ver": 1
       },
       "code": {
@@ -63,7 +63,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.code",
-        "updated_at": "2026-12-29T05:02:45Z",
+        "updated_at": "2026-12-30T05:05:57Z",
         "ver": 1
       },
       "competitors": {
@@ -72,7 +72,7 @@
             {
               "crate": "archive-kit",
               "direct_deps": 2,
-              "downloads": 52,
+              "downloads": 60,
               "github": "WyattAu/archive-kit",
               "license": "Apache-2.0",
               "msrv": "n/a",
@@ -89,7 +89,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.competitors",
-        "updated_at": "2026-12-29T05:02:46Z",
+        "updated_at": "2026-12-30T05:05:58Z",
         "ver": 1
       },
       "docs": {
@@ -103,21 +103,21 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.docs",
-        "updated_at": "2026-12-29T05:02:46Z",
+        "updated_at": "2026-12-30T05:05:58Z",
         "ver": 1
       },
       "git": {
         "data": {
-          "commits_90d": 12,
+          "commits_90d": 13,
           "contributors": 1,
-          "last_commit_age_days": 2,
+          "last_commit_age_days": 1,
           "source": "git log/shortlog/tag",
           "status": "ok",
           "tags": 0
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.git",
-        "updated_at": "2026-12-29T05:02:46Z",
+        "updated_at": "2026-12-30T05:05:58Z",
         "ver": 1
       },
       "graph": {
@@ -131,7 +131,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.graph",
-        "updated_at": "2026-12-29T05:02:46Z",
+        "updated_at": "2026-12-30T05:05:58Z",
         "ver": 1
       },
       "platform": {
@@ -150,7 +150,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.platform",
-        "updated_at": "2026-12-29T05:02:45Z",
+        "updated_at": "2026-12-30T05:05:57Z",
         "ver": 1
       },
       "progress": {
@@ -166,7 +166,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.progress",
-        "updated_at": "2026-12-29T05:02:46Z",
+        "updated_at": "2026-12-30T05:05:59Z",
         "ver": 1
       },
       "secrets": {
@@ -178,7 +178,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.secrets",
-        "updated_at": "2026-12-29T05:02:46Z",
+        "updated_at": "2026-12-30T05:05:59Z",
         "ver": 1
       },
       "security": {
@@ -186,11 +186,13 @@
           "advisories": [],
           "advisories_open": 0,
           "source": "cargo audit (archive-kit)",
-          "status": "ok"
+          "status": "ok",
+          "vulns": 0,
+          "warnings": 0
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.security",
-        "updated_at": "2026-12-29T05:02:45Z",
+        "updated_at": "2026-12-30T05:05:57Z",
         "ver": 1
       },
       "size": {
@@ -200,7 +202,7 @@
         },
         "fmt": "estate.data",
         "kind": "estate.metrics.size",
-        "updated_at": "2026-12-29T05:02:46Z",
+        "updated_at": "2026-12-30T05:05:58Z",
         "ver": 1
       }
     },
@@ -269,7 +271,7 @@
         "name": "cargo.downloads",
         "source": "https://crates.io/crates/archive-kit",
         "unit": "count",
-        "value": 52
+        "value": 60
       },
       {
         "label": "measured",
@@ -295,7 +297,21 @@
       {
         "label": "measured",
         "name": "security.advisories.open",
-        "source": "cargo audit",
+        "source": "cargo audit (archive-kit)",
+        "unit": "count",
+        "value": 0
+      },
+      {
+        "label": "measured",
+        "name": "security.vulns",
+        "source": "cargo audit (archive-kit)",
+        "unit": "count",
+        "value": 0
+      },
+      {
+        "label": "measured",
+        "name": "security.warnings",
+        "source": "cargo audit (archive-kit)",
         "unit": "count",
         "value": 0
       },
@@ -389,6 +405,6 @@
   },
   "fmt": "estate.data",
   "kind": "estate.metrics.snapshot",
-  "updated_at": "2026-12-29T05:02:47Z",
+  "updated_at": "2026-12-30T05:06:00Z",
   "ver": 1
 }
